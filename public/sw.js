@@ -1,4 +1,4 @@
-const V = 'lucille-v15';
+const V = 'lucille-v17';
 const PRECACHE = ['/', '/favs', '/data', '/s.css', '/app.js', '/chords.js', '/staff.js', '/icon.svg', '/logo.svg', '/mark.png', '/favicon.png', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png', '/manifest.webmanifest',
   '/fonts/geist-latin-wght-normal.woff2', '/fonts/geist-latin-ext-wght-normal.woff2', '/fonts/geist-mono-latin-wght-normal.woff2', '/fonts/instrument-serif-latin-400-normal.woff2', '/fonts/instrument-serif-latin-400-italic.woff2'];
 
@@ -23,7 +23,11 @@ self.addEventListener('fetch', e => {
     } catch {
       const hit = await cache.match(r, { ignoreSearch: false });
       if (hit) return hit;
-      if (r.mode === 'navigate') return new Response('<meta name="viewport" content="width=device-width"><body style="background:#0b0b0c;color:#d9d9d6;font:16px system-ui;padding:2rem">Offline. This page was not saved. <a style="color:#e5495b" href="/favs">Favorites</a></body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      if (r.mode === 'navigate') {
+        const pt = /^pt/i.test(navigator.language);
+        const [msg, fav, retry] = pt ? ['Sem ligação. Esta página não foi guardada offline.', 'Favoritos', 'Tentar de novo'] : ['You are offline. This page was not saved.', 'Favorites', 'Try again'];
+        return new Response(`<!doctype html><html lang="${pt ? 'pt' : 'en'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><link rel="stylesheet" href="/s.css"><body><main><div class="errbox"><div><p class="err">${msg}</p><p class="actions"><a class="btn" href="">${retry}</a><a class="btn" href="/favs">${fav}</a></p></div></div></main></body></html>`, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+      }
       return new Response('{"artists":[],"songs":[]}', { status: 503, headers: { 'Content-Type': 'application/json' } });
     }
   })());

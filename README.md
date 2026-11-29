@@ -20,11 +20,12 @@ Environment variables: `PORT` (default `4477`) and `HOST` (default `127.0.0.1`).
 - Search with instant suggestions, artist pages, a language toggle (EN/PT).
 - Chord sheets with transposition, chord diagrams (several voicings per chord) and chord audio on click.
 - ASCII tabs drawn as staves, including hammer-ons, pull-offs, slides, bends and vibrato. Press `t` to switch back to plain text.
-- Strumming patterns, a section jump bar, auto-scroll, adjustable text size, print/PDF.
+- Strumming patterns and chord diagrams in collapsed folds (open on demand), a section jump bar, auto-scroll, adjustable text size, print/PDF.
+- Stage mode for playing along: bigger text, no header or folds, large controls, the screen stays awake (Wake Lock), and stray touches neither play chords nor stop auto-scroll.
 - Favorites and recents, stored in the browser only. Export/import as JSON on the Data page.
 - Installable as a PWA. Favorites can be saved for offline use.
 
-Shortcuts: `/` search, `←` `→` transpose, `d` diagrams, `t` staff/text, `f` favorite, `space` auto-scroll, `-` `+` text size.
+Shortcuts: `/` search, `←` `→` transpose, `d` diagrams, `t` staff/text, `s` stage mode (`Esc` exits), `?` shortcut list, `f` favorite, `space` auto-scroll, `-` `+` text size.
 
 ## How it works
 

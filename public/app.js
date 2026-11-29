@@ -14,12 +14,16 @@
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 
-  const setFs = n => { n = Math.max(10, Math.min(30, n)); root.style.setProperty('--fs', n + 'px'); ls.set('fs', n); };
+  const setFs = n => {
+    n = Math.max(10, Math.min(30, n)); root.style.setProperty('--fs', n + 'px'); ls.set('fs', n);
+    root.style.removeProperty('--sfs'); // a manual size change replaces the stage auto-fit
+  };
   setFs(ls.get('fs', 15));
 
   const typing = () => /INPUT|TEXTAREA/.test(document.activeElement.tagName);
   addEventListener('keydown', e => {
     if (e.key === '/' && !typing()) { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+    else if (e.key === '?' && !typing()) { e.preventDefault(); $('#kb').togglePopover(); }
   });
 
   /* ---------- instant search ---------- */
@@ -62,7 +66,9 @@
   /* ---------- lists (home / favs) ---------- */
   const itemHtml = i => `<li><a href="/t/${esc(i.id)}"><span class="t">${esc(i.title)}</span><span class="a">${esc(i.artist)}</span><span class="m">${i.tr ? `${T.key} ${i.tr > 0 ? '+' : ''}${i.tr}` : ''}</span></a></li>`;
   const fill = (sel, items, empty) => { const el = $(sel); if (el) el.innerHTML = items.length ? items.map(itemHtml).join('') : `<li class="empty">${empty}</li>`; };
-  if ($('#recent')) fill('#recent', ls.get('recent', []).slice(0, 5), T.noRecent);
+  const tryList = ['Wonderwall', 'Hotel California', "Knockin' on Heaven's Door"]
+    .map(q => `<a href="/search?q=${encodeURIComponent(q)}">${esc(q)}</a>`).join(', ');
+  if ($('#recent')) fill('#recent', ls.get('recent', []).slice(0, 5), `${T.noRecent} ${tryList}.`);
   if ($('#favs')) fill('#favs', ls.get('favs', []), T.noFavs);
 
   // fetching through the service worker stores the page for offline use
@@ -140,19 +146,20 @@
     return note(m.root, shift, flatNames()) + m.qual + (m.bass ? '/' + note(m.bass, shift, flatNames()) : '');
   };
 
-  const dgsEl = $('#dgs'), tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tip', hidden: true }));
+  const dgsEl = $('#dgs'), dgw = $('#dgw'), tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tip', hidden: true }));
   const alt = ls.get('alt', {});
   const vIdx = name => (alt[name] || 0) % Math.max(1, RC.count(name));
   const fig = (name, nav = true) => {
     const s = RC.svg(name, vIdx(name)), n = RC.count(name);
     if (!s) return '';
-    const vo = nav && n > 1 ? `<div class="vo"><button data-v="-1" aria-label="‹">‹</button><span>${vIdx(name) + 1}/${n}</span><button data-v="1" aria-label="›">›</button></div>` : '';
+    const vo = nav && n > 1 ? `<div class="vo"><button data-v="-1" aria-label="${T.prevV}">‹</button><span>${vIdx(name) + 1}/${n}</span><button data-v="1" aria-label="${T.nextV}">›</button></div>` : '';
     return `<figure data-n="${esc(name)}">${s}<figcaption>${esc(name)}</figcaption>${vo}</figure>`;
   };
 
   function drawStrip() {
-    if (dgsEl.hidden) return;
     const seen = new Set(chords.map(c => c.el.textContent));
+    $('#dgc').textContent = seen.size || '';
+    if (!dgw.open) return;
     dgsEl.innerHTML = [...seen].map(n => fig(n)).join('') || `<span class="mut">${T.noDg}</span>`;
   }
 
@@ -187,9 +194,24 @@
     paintFav();
   }
 
+  const stageOn = () => document.body.classList.contains('stage');
+
+  /* keep the screen on while playing along (stage mode or autoscroll) */
+  let wl = null;
+  const wake = async () => {
+    try {
+      if (wl || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+      wl = await navigator.wakeLock.request('screen');
+      wl.addEventListener('release', () => { wl = null; });
+    } catch {}
+  };
+  const unwake = () => { if (!stageOn() && !raf) { wl?.release(); wl = null; } };
+  document.addEventListener('visibilitychange', () => { if (stageOn() || raf) wake(); });
+
   /* autoscroll */
   let raf = 0, last = 0, acc = 0;
   const sp = $('#sp'), sc = $('#sc');
+
   sp.value = ls.get('sp', 3);
   const tick = t => {
     acc += (t - last) / 1000 * sp.value * 8; last = t;
@@ -197,18 +219,21 @@
     if (innerHeight + scrollY >= document.body.scrollHeight - 2) return stop();
     raf = requestAnimationFrame(tick);
   };
-  const start = () => { last = performance.now(); acc = 0; sc.innerHTML = ic('pause'); $('#play').classList.add('on'); raf = requestAnimationFrame(tick); };
-  const stop = () => { cancelAnimationFrame(raf); raf = 0; sc.innerHTML = ic('play'); $('#play').classList.remove('on'); };
+  const start = () => { last = performance.now(); acc = 0; sc.innerHTML = ic('pause'); $('#play').classList.add('on'); raf = requestAnimationFrame(tick); wake(); };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; sc.innerHTML = ic('play'); $('#play').classList.remove('on'); unwake(); };
   sp.oninput = () => ls.set('sp', +sp.value);
-  addEventListener('wheel', () => raf && stop(), { passive: true });
-  addEventListener('touchstart', () => raf && stop(), { passive: true });
+  // in stage mode a stray touch must not stop the scroll; space or the play button does
+  addEventListener('wheel', () => raf && !stageOn() && stop(), { passive: true });
+  addEventListener('touchstart', () => raf && !stageOn() && stop(), { passive: true });
 
   const toggleDg = () => {
-    dgsEl.hidden = !dgsEl.hidden;
-    $('#dg').classList.toggle('on', !dgsEl.hidden);
-    ls.set('dg', !dgsEl.hidden);
-    drawStrip();
+    dgw.open = !dgw.open;
   };
+  dgw.addEventListener('toggle', () => {
+    $('#dg').classList.toggle('on', dgw.open);
+    ls.set('dg', dgw.open);
+    drawStrip();
+  });
 
   const fs = () => parseInt(getComputedStyle(root).getPropertyValue('--fs'));
   const act = {
@@ -217,21 +242,24 @@
     fm: () => setFs(fs() - 1), fp: () => setFs(fs() + 1),
     sc: () => raf ? stop() : start(),
     dg: toggleDg,
+    st: () => setStage(!stageOn()),
     pr: () => print(),
     rs: () => { tr = 0; apply(); },
   };
   document.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (a) act[a.dataset.a](); });
+  $('#tv').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); act.rs(); } });
   favBtn.onclick = () => saveFav(false);
   addEventListener('keydown', e => {
+    if (e.key === 'Escape' && stageOn()) return setStage(false);
     if (typing() || e.metaKey || e.ctrlKey || e.altKey) return;
-    const k = { ArrowLeft: 'tm', ArrowRight: 'tp', ' ': 'sc', d: 'dg', t: 'tb', '-': 'fm', '=': 'fp', '+': 'fp' }[e.key];
+    const k = { ArrowLeft: 'tm', ArrowRight: 'tp', ' ': 'sc', d: 'dg', t: 'tb', s: 'st', '-': 'fm', '=': 'fp', '+': 'fp' }[e.key];
     if (k && act[k]) { e.preventDefault(); act[k](); } else if (e.key === 'f') saveFav(false);
   });
 
   /* chord diagram popover on hover / tap */
   const showTip = el => {
     const f = fig(el.textContent, false);
-    if (!f) { tip.hidden = true; return; }
+    if (!f || stageOn()) { tip.hidden = true; return; }
     tip.innerHTML = f; tip.hidden = false;
     const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + scrollX + r.width / 2 - w / 2)) + 'px';
@@ -239,7 +267,7 @@
   };
   tabEl.addEventListener('mouseover', e => { if (e.target.classList.contains('c') && matchMedia('(hover:hover)').matches) showTip(e.target); });
   tabEl.addEventListener('mouseout', e => { if (e.target.classList.contains('c')) tip.hidden = true; });
-  tabEl.addEventListener('click', e => { if (e.target.classList.contains('c')) { RC.play(e.target.textContent, vIdx(e.target.textContent)); showTip(e.target); } else tip.hidden = true; });
+  tabEl.addEventListener('click', e => { if (stageOn()) return; if (e.target.classList.contains('c')) { RC.play(e.target.textContent, vIdx(e.target.textContent)); showTip(e.target); } else tip.hidden = true; });
   document.addEventListener('click', e => {
     const f = e.target.closest('figure'); if (!f) return;
     const name = f.dataset.n, b = e.target.closest('[data-v]');
@@ -262,15 +290,17 @@
       jump.innerHTML = secs.map((el, i) => `<button data-i="${i}">${el.textContent}</button>`).join('');
       jump.hidden = false;
       const btns = [...jump.children];
+      // distance from the viewport top to where a section should land: header (hidden in stage mode) + sticky jump bar
+      const lead = () => (stageOn() ? 0 : $('header').offsetHeight) + jump.offsetHeight + 16;
       jump.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
-        const y = secs[+b.dataset.i].getBoundingClientRect().top + scrollY - 130;
+        const y = secs[+b.dataset.i].getBoundingClientRect().top + scrollY - lead();
         scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
       };
       let cur = -1;
       const mark = () => {
         let k = 0;
-        secs.forEach((el, i) => { if (el.getBoundingClientRect().top < 150) k = i; });
+        secs.forEach((el, i) => { if (el.getBoundingClientRect().top < lead() + 20) k = i; });
         if (k === cur) return; cur = k;
         btns.forEach((b, i) => b.classList.toggle('on', i === k));
         const on = btns[k], l = on.offsetLeft - 16;
@@ -282,7 +312,7 @@
     let ly = scrollY;
     addEventListener('scroll', () => {
       const y = scrollY, down = y > ly + 6, up = y < ly - 6;
-      if (down && y > 240 && !raf) dock.classList.add('away');
+      if (down && y > 240 && !raf && !stageOn()) dock.classList.add('away');
       else if (up || y < 240 || raf || innerHeight + y >= document.documentElement.scrollHeight - 40) dock.classList.remove('away');
       if (down || up) ly = y;
     }, { passive: true });
@@ -297,6 +327,27 @@
     setTb(ls.get('gfx', true));
   }
 
-  if (ls.get('dg', true)) { dgsEl.hidden = false; $('#dg').classList.add('on'); }
+  // stage mode: shrink the sheet just enough that the widest line fits the screen, never below 12px
+  function fitStage() {
+    root.style.removeProperty('--sfs');
+    if (!stageOn() || tabEl.classList.contains('gfx')) return;
+    const base = Math.max(parseFloat(getComputedStyle(tabEl).fontSize), 12);
+    if (tabEl.scrollWidth > tabEl.clientWidth) root.style.setProperty('--sfs', Math.max(12, Math.floor(base * tabEl.clientWidth / tabEl.scrollWidth * 10) / 10) + 'px');
+  }
+  addEventListener('resize', fitStage);
+  function setStage(on) {
+    document.body.classList.toggle('stage', on);
+    $('#st').classList.toggle('on', on);
+    $('#bar').classList.remove('away');
+    ls.set('stage', on);
+    tip.hidden = true;
+    fitStage();
+    on ? wake() : unwake();
+  }
+  if (ls.get('stage', false)) setStage(true);
+  if (ls.get('dg', false)) dgw.open = true;
+  const hint = $('#hint');
+  if (!ls.get('hint', false)) hint.hidden = false;
+  act.hx = () => { hint.hidden = true; ls.set('hint', true); };
   apply(); paintFav(); upsert('recent', 30);
 })();

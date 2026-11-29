@@ -136,7 +136,9 @@ const DICT = {
     exp: 'Export JSON', imp: 'Import JSON', off: 'Save favorites offline',
     key: 'Key', tuning: 'Tuning', others: 'Other versions', favTitle: 'Favorite (f)', fav: 'Favorite', controls: 'Controls',
     tm: 'Transpose down (←)', tp: 'Transpose up (→)', fm: 'Smaller text (−)', fp: 'Larger text (+)', sc: 'Auto-scroll (space)', speed: 'Speed',
-    sections: 'Sections', best: 'top', dg: 'Diagrams (d)', tb: 'Graphic tab / plain text (t)', pdf: 'Print or save as PDF', pdfT: 'PDF', rs: 'Reset key', rsT: 'Reset', lblKey: 'Key',
+    sections: 'Sections', best: 'top', dg: 'Diagrams (d)', tb: 'Graphic tab / plain text (t)', pdf: 'Print or save as PDF', pdfT: 'PDF', rs: 'Reset key', rsT: 'Reset', lblKey: 'Key', stage: 'Stage mode (s)', chordsFold: 'Chords', tbS: 'Staff', dgS: 'Chords', stS: 'Stage',
+    retry: 'Try again', helpT: 'Keyboard shortcuts (?)', helpH: 'Shortcuts', hint: 'Tap a chord to hear it and see its shape. Stage mode makes the sheet easier to play along with.', close: 'Close',
+    kSearch: 'Search', kKey: 'Transpose down / up', kSize: 'Text smaller / larger', kScroll: 'Start / stop auto-scroll', kDg: 'Chord diagrams', kTb: 'Staff or plain text', kStage: 'Stage mode (Esc exits)', kFav: 'Favorite', kHelp: 'This list',
     badUrl: 'Invalid address.', notFound: 'Not found.', tabNotFound: 'Tab not found.', upstream: m => `Could not reach Ultimate Guitar (${m}). Try again.`, home2: '← home', err: 'error',
     tFavs: 'favorites', tData: 'data', other: 'EN → PT', switch: 'Português', code: 'PT',
   },
@@ -148,17 +150,19 @@ const DICT = {
     exp: 'Exportar JSON', imp: 'Importar JSON', off: 'Guardar favoritos offline',
     key: 'Tom', tuning: 'Afinação', others: 'Outras versões', favTitle: 'Favorito (f)', fav: 'Favorito', controls: 'Controlos',
     tm: 'Descer tom (←)', tp: 'Subir tom (→)', fm: 'Letra mais pequena (−)', fp: 'Letra maior (+)', sc: 'Auto-scroll (espaço)', speed: 'Velocidade',
-    sections: 'Secções', best: 'top', dg: 'Diagramas (d)', tb: 'Tab gráfica / texto (t)', pdf: 'Imprimir ou guardar PDF', pdfT: 'PDF', rs: 'Repor tom', rsT: 'Repor', lblKey: 'Tom',
+    sections: 'Secções', best: 'top', dg: 'Diagramas (d)', tb: 'Tab gráfica / texto (t)', pdf: 'Imprimir ou guardar PDF', pdfT: 'PDF', rs: 'Repor tom', rsT: 'Repor', lblKey: 'Tom', stage: 'Modo palco (s)', chordsFold: 'Acordes', tbS: 'Pauta', dgS: 'Acordes', stS: 'Palco',
+    retry: 'Tentar de novo', helpT: 'Atalhos de teclado (?)', helpH: 'Atalhos', hint: 'Toca num acorde para o ouvir e ver a forma. O modo palco facilita tocar a acompanhar a folha.', close: 'Fechar',
+    kSearch: 'Pesquisar', kKey: 'Descer / subir tom', kSize: 'Letra mais pequena / maior', kScroll: 'Iniciar / parar auto-scroll', kDg: 'Diagramas de acordes', kTb: 'Pauta ou texto', kStage: 'Modo palco (Esc sai)', kFav: 'Favorito', kHelp: 'Esta lista',
     badUrl: 'Endereço inválido.', notFound: 'Não encontrado.', tabNotFound: 'Tab não encontrada.', upstream: m => `Falha ao contactar o Ultimate Guitar (${m}). Tenta de novo.`, home2: '← início', err: 'erro',
     tFavs: 'favoritos', tData: 'dados', switch: 'English', code: 'EN',
   },
 };
 // client-side strings, shipped to the browser as window.T
 const CLIENT = {
-  en: { artist: 'artist', noRecent: 'Nothing yet.', noFavs: 'No favorites. Open a tab and press ☆.', key: 'key', exported: 'entries exported.', imported: 'entries imported.', invalid: 'Invalid file.',
-    saving: 'Saving', favsW: 'favorites', offline: 'available offline.', noDg: 'No diagrams available.', },
-  pt: { artist: 'artista', noRecent: 'Ainda nada.', noFavs: 'Sem favoritos. Abre uma tab e carrega em ☆.', key: 'tom', exported: 'entradas exportadas.', imported: 'entradas importadas.', invalid: 'Ficheiro inválido.',
-    saving: 'A guardar', favsW: 'favoritos', offline: 'disponíveis offline.', noDg: 'Sem diagramas disponíveis.', },
+  en: { artist: 'artist', noRecent: 'Nothing yet. Try', noFavs: 'No favorites. Open a tab and press ☆.', key: 'key', exported: 'entries exported.', imported: 'entries imported.', invalid: 'Invalid file.',
+    saving: 'Saving', favsW: 'favorites', offline: 'available offline.', noDg: 'No diagrams available.', prevV: 'Previous shape', nextV: 'Next shape', },
+  pt: { artist: 'artista', noRecent: 'Ainda nada. Experimenta', noFavs: 'Sem favoritos. Abre uma tab e carrega em ☆.', key: 'tom', exported: 'entradas exportadas.', imported: 'entradas importadas.', invalid: 'Ficheiro inválido.',
+    saving: 'A guardar', favsW: 'favoritos', offline: 'disponíveis offline.', noDg: 'Sem diagramas disponíveis.', prevV: 'Forma anterior', nextV: 'Forma seguinte', },
 };
 let L = 'en'; // language of the request being rendered; set synchronously by R() before each render
 const tx = k => DICT[L][k];
@@ -175,6 +179,9 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 <symbol id="i-grid" viewBox="0 0 24 24"><path d="M7 3.5v17M12 3.5v17M17 3.5v17M4 8h16M4 14h16"/><circle cx="12" cy="11" r="1.6" fill="currentColor" stroke="none"/></symbol>
 <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5.5A1.5 1.5 0 014 15.5V11a2 2 0 012-2h12a2 2 0 012 2v4.5a1.5 1.5 0 01-1.5 1.5H17M7 14h10v6H7z"/></symbol>
 <symbol id="i-staff" viewBox="0 0 24 24"><path d="M3 6h18M3 10h18M3 14h18M3 18h18"/><circle cx="9" cy="10" r="1.7" fill="currentColor" stroke="none"/><circle cx="15" cy="14" r="1.7" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-stage" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4.5M12 17.2v.1"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 102.6-5.9M4 4.5V8h3.5"/></symbol>
 </defs></svg>`;
 
@@ -192,8 +199,9 @@ const page = (title, body, { q = '', cls = '' } = {}) => `<!doctype html>
 <link rel="stylesheet" href="/s.css"></head>
 <body class="${cls}">${SPRITE}
 <header><a class="logo" href="/" aria-label="${tx('home')}"><i class="mark"></i>lucille<i>.</i></a>${cls === 'is-home' ? '' : searchForm(q, tx('phHead'))}
-<nav class="hnav"><a class="nav" href="/favs" title="${tx('favs')}" aria-label="${tx('favs')}">${ico('star')}</a><a class="nav" href="/data" title="${tx('data')}" aria-label="${tx('data')}">${ico('swap')}</a><a class="nav lang" href="/lang/${tx('code').toLowerCase()}" title="${tx('switch')}" aria-label="${tx('switch')}">${tx('code')}</a></nav></header>
+<nav class="hnav"><button class="nav help" popovertarget="kb" title="${tx('helpT')}" aria-label="${tx('helpT')}">?</button><a class="nav" href="/favs" title="${tx('favs')}" aria-label="${tx('favs')}">${ico('star')}</a><a class="nav" href="/data" title="${tx('data')}" aria-label="${tx('data')}">${ico('swap')}</a><a class="nav lang" href="/lang/${tx('code').toLowerCase()}" title="${tx('switch')}" aria-label="${tx('switch')}">${tx('code')}</a></nav></header>
 <main>${body}</main>
+<div id="kb" popover><h2>${tx('helpH')}</h2><dl>${[['/', 'kSearch'], ['← →', 'kKey'], ['− +', 'kSize'], ['space', 'kScroll'], ['d', 'kDg'], ['t', 'kTb'], ['s', 'kStage'], ['f', 'kFav'], ['?', 'kHelp']].map(([k, l]) => `<div><dt><kbd>${k}</kbd></dt><dd>${tx(l)}</dd></div>`).join('')}</dl></div>
 <script>window.T=${JSON.stringify(CLIENT[L])}</script>
 <script src="/chords.js"></script><script src="/staff.js"></script><script src="/app.js"></script></body></html>`;
 
@@ -212,7 +220,7 @@ function searchHtml(q, p, data) {
   for (const r of rows) (groups[r.type] ||= []).push(r);
   const typeOrder = ['Chords', 'Tabs', 'Ukulele Chords', 'Bass Tabs'].filter(t => groups[t]);
   let h = `<h1>${esc(q)}</h1><p class="lead">${rows.length ? tx('results')(rows.length) : tx('none')}</p>`;
-  for (const t of typeOrder) h += `<h3>${esc(t)}</h3><ul class="list">${(g => g.map((r, i) => row(r, r.song, r.artist, { p: g[0].votes ? Math.max(.04, r.votes / g[0].votes) : 0, top: i === 0 && g.length > 1 && r.votes > 0 })).join(''))(groups[t].sort((a, b) => b.votes - a.votes))}</ul>`;
+  for (const t of typeOrder) h += `<h2 class="sep">${esc(t)}</h2><ul class="list">${(g => g.map((r, i) => row(r, r.song, r.artist, { p: g[0].votes ? Math.max(.04, r.votes / g[0].votes) : 0, top: i === 0 && g.length > 1 && r.votes > 0 })).join(''))(groups[t].sort((a, b) => b.votes - a.votes))}</ul>`;
   if (data.pages > 1) {
     const u = n => `/search?q=${encodeURIComponent(q)}&page=${n}`;
     h += `<nav class="pager">${p > 1 ? `<a href="${u(p - 1)}">${tx('prev')}</a>` : '<span></span>'}<span class="mut">${p} / ${data.pages}</span>${p < data.pages ? `<a href="${u(p + 1)}">${tx('next')}</a>` : '<span></span>'}</nav>`;
@@ -249,7 +257,7 @@ function strumHtml(list) {
     const head = size === 8 ? '<div class="cnt">' + ['1', '&', '2', '&', '3', '&', '4', '&'].map(c => `<i>${c}</i>`).join('') + '</div>' : '';
     return `<div class="strum"><div class="sh"><b>${esc(p.part)}</b>${p.bpm ? `<span>${p.bpm} bpm</span>` : ''}</div>${head}${bars.slice(0, 4).map(b => `<div class="sb">${b.map(cell).join('')}</div>`).join('')}</div>`;
   }).join('');
-  return blocks ? `<details class="strums" open><summary>${tx('strum')}</summary><div class="sw">${blocks}</div></details>` : '';
+  return blocks ? `<details class="strums fold"><summary>${tx('strum')}</summary><div class="sw">${blocks}</div></details>` : '';
 }
 
 function tabHtml(id, t) {
@@ -259,17 +267,19 @@ function tabHtml(id, t) {
   return `<article>
 <div class="head"><div><h1>${esc(t.song)}</h1><div class="sub"><a class="artist" href="${t.au ? `/a/${esc(t.au)}` : `/search?q=${encodeURIComponent(t.artist)}`}">${esc(t.artist)}</a>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div></div>
 <button id="fav" title="${tx('favTitle')}" aria-label="${tx('fav')}">${ico('star')}</button></div>
-<div id="dgs" hidden></div>${strumHtml(t.strum || [])}
+<p class="hint" id="hint" hidden><span>${tx('hint')}</span><button data-a="hx" aria-label="${tx('close')}">${ico('close')}</button></p>
+<details class="fold" id="dgw"><summary>${tx('chordsFold')} <b id="dgc"></b></summary><div id="dgs"></div></details>${strumHtml(t.strum || [])}
 <nav id="jump" class="jump" hidden aria-label="${tx('sections')}"></nav>
 <pre id="tab" data-id="${esc(id)}" data-title="${esc(t.song)}" data-artist="${esc(t.artist)}" data-key="${esc(t.tonality)}">${renderTab(t.content)}</pre>
-${others.length ? `<h3>${tx('others')}</h3><ul class="list">${others.map(r => row(r, r.song, r.type)).join('')}</ul>` : ''}
+${others.length ? `<h2 class="sep">${tx('others')}</h2><ul class="list">${others.map(r => row(r, r.song, r.type)).join('')}</ul>` : ''}
 </article>
 <div class="dock" id="bar" role="toolbar" aria-label="${tx('controls')}">
-<div class="grp"><span class="lbl">${tx('lblKey')}</span>${btn('tm', tx('tm'), ico('minus'))}<output id="tv" aria-live="polite">0</output>${btn('tp', tx('tp'), ico('plus'))}</div>
+<div class="grp"><span class="lbl">${tx('lblKey')}</span>${btn('tm', tx('tm'), ico('minus'))}<output id="tv" data-a="rs" role="button" tabindex="0" title="${tx('rs')}" aria-label="${tx('rs')}" aria-live="polite">0</output>${btn('tp', tx('tp'), ico('plus'))}</div>
 <div class="grp">${btn('fm', tx('fm'), '<span class="fsm">A</span>')}${btn('fp', tx('fp'), '<span class="flg">A</span>')}</div>
 <div class="grp play" id="play">${btn('sc', tx('sc'), ico('play'), ' id="sc"')}<input id="sp" type="range" min="1" max="12" value="3" aria-label="${tx('speed')}"></div>
-<button data-a="tb" id="tb" hidden aria-label="${tx('tb')}" title="${tx('tb')}">${ico('staff')}</button>
-<button data-a="dg" id="dg" aria-label="${tx('dg')}" title="${tx('dg')}">${ico('grid')}</button>
+<button data-a="st" id="st" aria-label="${tx('stage')}" title="${tx('stage')}">${ico('stage')}<span class="tl">${tx('stS')}</span></button>
+<button data-a="tb" id="tb" hidden aria-label="${tx('tb')}" title="${tx('tb')}">${ico('staff')}<span class="tl">${tx('tbS')}</span></button>
+<button data-a="dg" id="dg" aria-label="${tx('dg')}" title="${tx('dg')}">${ico('grid')}<span class="tl">${tx('dgS')}</span></button>
 <button data-a="pr" aria-label="${tx('pdf')}" title="${tx('pdfT')}">${ico('print')}</button>
 <button data-a="rs" aria-label="${tx('rs')}" title="${tx('rsT')}">${ico('reset')}</button>
 </div>`;
@@ -285,7 +295,7 @@ const send = (res, code, body, type = 'text/html; charset=utf-8', extra = {}) =>
   res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
 };
-const errPage = (res, code, msg) => send(res, code, page(tx('err'), `<p class="err">${esc(msg)}</p><p><a href="/">${tx('home2')}</a></p>`));
+const errPage = (res, code, msg) => send(res, code, page(tx('err'), `<div class="errbox">${ico('alert')}<div><p class="err">${esc(msg)}</p><p class="actions">${code >= 500 ? `<a class="btn" href="">${tx('retry')}</a>` : ''}<a class="btn" href="/">${tx('home2')}</a></p></div></div>`), 'text/html; charset=utf-8', code >= 500 ? { 'Cache-Control': 'no-store' } : {});
 const langOf = req => /(?:^|;\s*)lang=(pt|en)\b/.exec(req.headers.cookie || '')?.[1] || 'en';
 
 http.createServer(async (req, res) => {
