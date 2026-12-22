@@ -130,39 +130,39 @@ function renderTab(src) {
 const DICT = {
   en: {
     home: 'lucille, home', tagline: 'Chords and tabs. No ads, no noise.', phHome: 'Search artist or song', phHead: 'Search', phField: 'Artist or song', search: 'Search',
-    strum: 'Strumming', favs: 'Favorites', data: 'Data', recent: 'Recent', results: n => `${n} results`, none: 'No results.', prev: '← Previous', next: 'Next →',
+    strum: 'Strumming', favs: 'Favorites', data: 'Backup & offline', recent: 'Recent', results: n => `${n} results`, none: 'No results.', prev: '← Previous', next: 'Next →',
     versions: n => `${n} versions`, chords: 'Chords', tabs: 'Tabs', ukulele: 'Ukulele', bass: 'Bass', nothing: 'Nothing here.',
     dataLead: 'Favorites, recents, transpositions and settings live only in this browser. Export for a backup or to move to another device.',
     exp: 'Export JSON', imp: 'Import JSON', off: 'Save favorites offline',
     key: 'Key', tuning: 'Tuning', others: 'Other versions', favTitle: 'Favorite (f)', fav: 'Favorite', controls: 'Controls',
     tm: 'Transpose down (←)', tp: 'Transpose up (→)', fm: 'Smaller text (−)', fp: 'Larger text (+)', sc: 'Auto-scroll (space)', speed: 'Speed',
     sections: 'Sections', best: 'top', dg: 'Diagrams (d)', tb: 'Graphic tab / plain text (t)', pdf: 'Print or save as PDF', pdfT: 'PDF', rs: 'Reset key', rsT: 'Reset', lblKey: 'Key', stage: 'Stage mode (s)', chordsFold: 'Chords', tbS: 'Staff', dgS: 'Chords', stS: 'Stage',
-    retry: 'Try again', helpT: 'Keyboard shortcuts (?)', helpH: 'Shortcuts', hint: 'Tap a chord to hear it and see its shape. Stage mode makes the sheet easier to play along with.', close: 'Close',
+    retry: 'Try again', helpT: 'Keyboard shortcuts (?)', helpH: 'Shortcuts', hint: 'Tap a chord to see its shape and hear it. Turn on Stage mode to play along without distractions.', close: 'Close',
     kSearch: 'Search', kKey: 'Transpose down / up', kSize: 'Text smaller / larger', kScroll: 'Start / stop auto-scroll', kDg: 'Chord diagrams', kTb: 'Staff or plain text', kStage: 'Stage mode (Esc exits)', kFav: 'Favorite', kHelp: 'This list',
-    badUrl: 'Invalid address.', notFound: 'Not found.', tabNotFound: 'Tab not found.', upstream: m => `Could not reach Ultimate Guitar (${m}). Try again.`, home2: '← home', err: 'error',
-    tFavs: 'favorites', tData: 'data', other: 'EN → PT', switch: 'Português', code: 'PT',
+    badUrl: 'Invalid address.', notFound: 'Not found.', tabNotFound: 'Tab not found.', upstream: m => `Could not load this song right now (${m}). Try again.`, home2: '← home', err: 'error',
+    tFavs: 'favorites', tData: 'backup & offline', other: 'EN → PT', switch: 'Português', code: 'PT',
   },
   pt: {
     home: 'lucille, início', tagline: 'Acordes e tabs. Sem anúncios, sem ruído.', phHome: 'Pesquisar artista ou música', phHead: 'Pesquisar', phField: 'Artista ou música', search: 'Pesquisar',
-    strum: 'Ritmo', favs: 'Favoritos', data: 'Dados', recent: 'Recentes', results: n => `${n} resultados`, none: 'Sem resultados.', prev: '← Anterior', next: 'Seguinte →',
+    strum: 'Ritmo', favs: 'Favoritos', data: 'Backup e offline', recent: 'Recentes', results: n => `${n} resultados`, none: 'Sem resultados.', prev: '← Anterior', next: 'Seguinte →',
     versions: n => `${n} versões`, chords: 'Acordes', tabs: 'Tabs', ukulele: 'Ukulele', bass: 'Baixo', nothing: 'Nada aqui.',
     dataLead: 'Favoritos, recentes, transposições e definições vivem só neste browser. Exporta para backup ou para levar para outro dispositivo.',
     exp: 'Exportar JSON', imp: 'Importar JSON', off: 'Guardar favoritos offline',
     key: 'Tom', tuning: 'Afinação', others: 'Outras versões', favTitle: 'Favorito (f)', fav: 'Favorito', controls: 'Controlos',
     tm: 'Descer tom (←)', tp: 'Subir tom (→)', fm: 'Letra mais pequena (−)', fp: 'Letra maior (+)', sc: 'Auto-scroll (espaço)', speed: 'Velocidade',
     sections: 'Secções', best: 'top', dg: 'Diagramas (d)', tb: 'Tab gráfica / texto (t)', pdf: 'Imprimir ou guardar PDF', pdfT: 'PDF', rs: 'Repor tom', rsT: 'Repor', lblKey: 'Tom', stage: 'Modo palco (s)', chordsFold: 'Acordes', tbS: 'Pauta', dgS: 'Acordes', stS: 'Palco',
-    retry: 'Tentar de novo', helpT: 'Atalhos de teclado (?)', helpH: 'Atalhos', hint: 'Toca num acorde para o ouvir e ver a forma. O modo palco facilita tocar a acompanhar a folha.', close: 'Fechar',
+    retry: 'Tentar de novo', helpT: 'Atalhos de teclado (?)', helpH: 'Atalhos', hint: 'Toca num acorde para ver a posição e ouvir o som. Ativa o Modo Palco para tocar sem distrações.', close: 'Fechar',
     kSearch: 'Pesquisar', kKey: 'Descer / subir tom', kSize: 'Letra mais pequena / maior', kScroll: 'Iniciar / parar auto-scroll', kDg: 'Diagramas de acordes', kTb: 'Pauta ou texto', kStage: 'Modo palco (Esc sai)', kFav: 'Favorito', kHelp: 'Esta lista',
-    badUrl: 'Endereço inválido.', notFound: 'Não encontrado.', tabNotFound: 'Tab não encontrada.', upstream: m => `Falha ao contactar o Ultimate Guitar (${m}). Tenta de novo.`, home2: '← início', err: 'erro',
-    tFavs: 'favoritos', tData: 'dados', switch: 'English', code: 'EN',
+    badUrl: 'Endereço inválido.', notFound: 'Não encontrado.', tabNotFound: 'Tab não encontrada.', upstream: m => `Não foi possível carregar a música agora (${m}). Tenta de novo.`, home2: '← início', err: 'erro',
+    tFavs: 'favoritos', tData: 'backup e offline', switch: 'English', code: 'EN',
   },
 };
 // client-side strings, shipped to the browser as window.T
 const CLIENT = {
-  en: { artist: 'artist', noRecent: 'Nothing yet. Try', noFavs: 'No favorites. Open a tab and press ☆.', key: 'key', exported: 'entries exported.', imported: 'entries imported.', invalid: 'Invalid file.',
-    saving: 'Saving', favsW: 'favorites', offline: 'available offline.', noDg: 'No diagrams available.', prevV: 'Previous shape', nextV: 'Next shape', },
-  pt: { artist: 'artista', noRecent: 'Ainda nada. Experimenta', noFavs: 'Sem favoritos. Abre uma tab e carrega em ☆.', key: 'tom', exported: 'entradas exportadas.', imported: 'entradas importadas.', invalid: 'Ficheiro inválido.',
-    saving: 'A guardar', favsW: 'favoritos', offline: 'disponíveis offline.', noDg: 'Sem diagramas disponíveis.', prevV: 'Forma anterior', nextV: 'Forma seguinte', },
+  en: { artist: 'artist', noRecent: 'Nothing yet. Try', noFavs: 'No favorites yet. Open a song and tap ★ to save it here.', key: 'key', exported: 'entries exported.', imported: 'entries imported.', invalid: 'This file is not a valid lucille backup.',
+    saving: 'Saving', favsW: 'favorites', offline: 'available offline.', noDg: 'No diagrams available.', prevV: 'Previous shape', nextV: 'Next shape', noSuggest: 'No quick matches — press Enter to search.', savedW: 'saved' },
+  pt: { artist: 'artista', noRecent: 'Ainda nada. Experimenta', noFavs: 'Ainda sem favoritos. Abre uma música e toca em ★ para a guardar aqui.', key: 'tom', exported: 'entradas exportadas.', imported: 'entradas importadas.', invalid: 'Este ficheiro não é um backup válido do lucille.',
+    saving: 'A guardar', favsW: 'favoritos', offline: 'disponíveis offline.', noDg: 'Sem diagramas disponíveis.', prevV: 'Forma anterior', nextV: 'Forma seguinte', noSuggest: 'Sem sugestões rápidas — carrega em Enter para pesquisar.', savedW: 'guardadas' },
 };
 let L = 'en'; // language of the request being rendered; set synchronously by R() before each render
 const tx = k => DICT[L][k];
@@ -186,9 +186,9 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 </defs></svg>`;
 
 const searchForm = (q = '', ph = tx('phField')) =>
-  `<form action="/search" role="search" class="field">${ico('search')}<input id="q" name="q" type="search" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q)}" aria-label="${tx('search')}"><kbd>/</kbd><div id="sg" hidden></div></form>`;
+  `<form action="/search" role="search" class="field">${ico('search')}<input id="q" name="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q)}" aria-label="${tx('search')}"><span class="spin" aria-hidden="true"></span><kbd>/</kbd><div id="sg" role="listbox" hidden></div></form>`;
 
-const page = (title, body, { q = '', cls = '' } = {}) => `<!doctype html>
+const page = (title, body, { q = '', cls = '', active = '' } = {}) => `<!doctype html>
 <html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="lucille"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0d0d0f">
 <title>${esc(title)}</title>
@@ -197,9 +197,9 @@ const page = (title, body, { q = '', cls = '' } = {}) => `<!doctype html>
 <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/s.css"></head>
-<body class="${cls}">${SPRITE}
+<body class="${cls}">${SPRITE}<div id="nav-prog" aria-hidden="true"></div>
 <header><a class="logo" href="/" aria-label="${tx('home')}"><i class="mark"></i>lucille<i>.</i></a>${cls === 'is-home' ? '' : searchForm(q, tx('phHead'))}
-<nav class="hnav"><button class="nav help" popovertarget="kb" title="${tx('helpT')}" aria-label="${tx('helpT')}">?</button><a class="nav" href="/favs" title="${tx('favs')}" aria-label="${tx('favs')}">${ico('star')}</a><a class="nav" href="/data" title="${tx('data')}" aria-label="${tx('data')}">${ico('swap')}</a><a class="nav lang" href="/lang/${tx('code').toLowerCase()}" title="${tx('switch')}" aria-label="${tx('switch')}">${tx('code')}</a></nav></header>
+<nav class="hnav"><button class="nav help" popovertarget="kb" title="${tx('helpT')}" aria-label="${tx('helpT')}">?</button><a class="nav" href="/favs"${active === 'favs' ? ' aria-current="page"' : ''} title="${tx('favs')}" aria-label="${tx('favs')}">${ico('star')}</a><a class="nav" href="/data"${active === 'data' ? ' aria-current="page"' : ''} title="${tx('data')}" aria-label="${tx('data')}">${ico('swap')}</a><a class="nav lang" href="/lang/${tx('code').toLowerCase()}" title="${tx('switch')}" aria-label="${tx('switch')}">${tx('code')}</a></nav></header>
 <main>${body}</main>
 <div id="kb" popover><h2>${tx('helpH')}</h2><dl>${[['/', 'kSearch'], ['← →', 'kKey'], ['− +', 'kSize'], ['space', 'kScroll'], ['d', 'kDg'], ['t', 'kTb'], ['s', 'kStage'], ['f', 'kFav'], ['?', 'kHelp']].map(([k, l]) => `<div><dt><kbd>${k}</kbd></dt><dd>${tx(l)}</dd></div>`).join('')}</dl></div>
 <script>window.T=${JSON.stringify(CLIENT[L])}</script>
@@ -207,12 +207,12 @@ const page = (title, body, { q = '', cls = '' } = {}) => `<!doctype html>
 
 const fmt = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(n);
 const meta = r => `<span class="m">${r.rating ? `<b>${ico('star', 'f')}${r.rating.toFixed(1)}</b>` : ''}<span>${fmt(r.votes)}</span></span>`;
-const row = (r, title, sub, { href = '/t/' + r.url, p = 0, top = false } = {}) => `<li${p ? ` style="--p:${p.toFixed(2)}"` : ''}><a href="${esc(href)}"><span class="t">${esc(title)}${r.v > 1 ? `<i>v${r.v}</i>` : ''}${top ? `<em class="top">${tx('best')}</em>` : ''}</span><span class="a">${esc(sub)}</span>${meta(r)}</a></li>`;
+const row = (r, title, sub, { href = '/t/' + r.url, top = false } = {}) => `<li><a href="${esc(href)}"><span class="t">${esc(title)}${r.v > 1 ? `<i>v${r.v}</i>` : ''}${top ? `<em class="top">${tx('best')}</em>` : ''}</span><span class="a">${esc(sub)}</span>${meta(r)}</a></li>`;
 
 const homeHtml = () => `<section class="home"><h1><i class="mark"></i>lucille<i>.</i></h1><p class="lead">${tx('tagline')}</p>${searchForm('', tx('phHome'))}
 <section><h2>${tx('recent')}</h2><ul id="recent" class="list"></ul></section></section>`;
 
-const favsHtml = () => `<h1>${tx('favs')}</h1><ul id="favs" class="list" style="margin-top:28px"></ul>`;
+const favsHtml = () => `<div class="page-head"><div><h1>${tx('favs')}</h1><p id="favs-meta" class="mut" hidden></p></div><button class="btn" id="favs-off" hidden>${tx('off')}</button></div><p id="favs-msg" class="notice" role="status" aria-live="polite" hidden></p><ul id="favs" class="list" style="margin-top:24px"></ul>`;
 
 function searchHtml(q, p, data) {
   const rows = data.results;
@@ -220,7 +220,7 @@ function searchHtml(q, p, data) {
   for (const r of rows) (groups[r.type] ||= []).push(r);
   const typeOrder = ['Chords', 'Tabs', 'Ukulele Chords', 'Bass Tabs'].filter(t => groups[t]);
   let h = `<h1>${esc(q)}</h1><p class="lead">${rows.length ? tx('results')(rows.length) : tx('none')}</p>`;
-  for (const t of typeOrder) h += `<h2 class="sep">${esc(t)}</h2><ul class="list">${(g => g.map((r, i) => row(r, r.song, r.artist, { p: g[0].votes ? Math.max(.04, r.votes / g[0].votes) : 0, top: i === 0 && g.length > 1 && r.votes > 0 })).join(''))(groups[t].sort((a, b) => b.votes - a.votes))}</ul>`;
+  for (const t of typeOrder) h += `<h2 class="sep">${esc(t)}</h2><ul class="list">${(g => g.map((r, i) => row(r, r.song, r.artist, { top: i === 0 && g.length > 1 && r.votes > 0 })).join(''))(groups[t].sort((a, b) => b.votes - a.votes))}</ul>`;
   if (data.pages > 1) {
     const u = n => `/search?q=${encodeURIComponent(q)}&page=${n}`;
     h += `<nav class="pager">${p > 1 ? `<a href="${u(p - 1)}">${tx('prev')}</a>` : '<span></span>'}<span class="mut">${p} / ${data.pages}</span>${p < data.pages ? `<a href="${u(p + 1)}">${tx('next')}</a>` : '<span></span>'}</nav>`;
@@ -231,14 +231,14 @@ function searchHtml(q, p, data) {
 function artistHtml(slg, pg, f, d) {
   const li = s => row({ ...s.best, v: 0 }, s.song, s.n > 1 ? tx('versions')(s.n) : s.best.type, s.n > 1 ? { href: '/search?q=' + encodeURIComponent(`${s.song} ${d.name}`) } : undefined);
   const u = (n, ff = f) => `/a/${esc(slg)}?f=${ff}${n > 1 ? `&page=${n}` : ''}`;
-  const tabs = Object.keys(FILTERS).map(k => `<a href="${u(1, k)}" class="${k === f ? 'on' : ''}">${tx(k)}</a>`).join('');
+  const tabs = Object.keys(FILTERS).map(k => `<a href="${u(1, k)}" class="${k === f ? 'on' : ''}"${k === f ? ' aria-current="page"' : ''}>${tx(k)}</a>`).join('');
   return `<h1>${esc(d.name)}</h1><nav class="tabs">${tabs}</nav><ul class="list">${d.songs.map(li).join('') || `<li class="empty">${tx('nothing')}</li>`}</ul>` +
     (d.pages > 1 ? `<nav class="pager">${pg > 1 ? `<a href="${u(pg - 1)}">${tx('prev')}</a>` : '<span></span>'}<span class="mut">${pg} / ${d.pages}</span>${pg < d.pages ? `<a href="${u(pg + 1)}">${tx('next')}</a>` : '<span></span>'}</nav>` : '');
 }
 
 const dataHtml = () => `<h1>${tx('data')}</h1><p class="lead">${tx('dataLead')}</p>
 <div class="actions"><button class="btn" id="exp">${tx('exp')}</button><label class="btn">${tx('imp')}<input id="imp" type="file" accept="application/json" hidden></label><button class="btn" id="off">${tx('off')}</button></div>
-<p id="msg" class="mut"></p>`;
+<p id="msg" class="notice" role="status" aria-live="polite" hidden></p>`;
 
 // UG codes: hundreds 0 down / 1 up / 2 rest; units 1 normal / 2 accent / 3 muted
 function strumHtml(list) {
@@ -268,9 +268,9 @@ function tabHtml(id, t) {
 <div class="head"><div><h1>${esc(t.song)}</h1><div class="sub"><a class="artist" href="${t.au ? `/a/${esc(t.au)}` : `/search?q=${encodeURIComponent(t.artist)}`}">${esc(t.artist)}</a>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div></div>
 <button id="fav" title="${tx('favTitle')}" aria-label="${tx('fav')}">${ico('star')}</button></div>
 <p class="hint" id="hint" hidden><span>${tx('hint')}</span><button data-a="hx" aria-label="${tx('close')}">${ico('close')}</button></p>
-<details class="fold" id="dgw"><summary>${tx('chordsFold')} <b id="dgc"></b></summary><div id="dgs"></div></details>${strumHtml(t.strum || [])}
+<div class="folds"><details class="fold" id="dgw"><summary>${tx('chordsFold')} <b id="dgc"></b></summary><div id="dgs"></div></details>${strumHtml(t.strum || [])}</div>
 <nav id="jump" class="jump" hidden aria-label="${tx('sections')}"></nav>
-<pre id="tab" data-id="${esc(id)}" data-title="${esc(t.song)}" data-artist="${esc(t.artist)}" data-key="${esc(t.tonality)}">${renderTab(t.content)}</pre>
+<div class="tab-wrap"><pre id="tab" data-id="${esc(id)}" data-title="${esc(t.song)}" data-artist="${esc(t.artist)}" data-key="${esc(t.tonality)}">${renderTab(t.content)}</pre></div>
 ${others.length ? `<h2 class="sep">${tx('others')}</h2><ul class="list">${others.map(r => row(r, r.song, r.type)).join('')}</ul>` : ''}
 </article>
 <div class="dock" id="bar" role="toolbar" aria-label="${tx('controls')}">
@@ -295,7 +295,7 @@ const send = (res, code, body, type = 'text/html; charset=utf-8', extra = {}) =>
   res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
 };
-const errPage = (res, code, msg) => send(res, code, page(tx('err'), `<div class="errbox">${ico('alert')}<div><p class="err">${esc(msg)}</p><p class="actions">${code >= 500 ? `<a class="btn" href="">${tx('retry')}</a>` : ''}<a class="btn" href="/">${tx('home2')}</a></p></div></div>`), 'text/html; charset=utf-8', code >= 500 ? { 'Cache-Control': 'no-store' } : {});
+const errPage = (res, code, msg) => send(res, code, page(tx('err'), `<div class="errbox">${ico('alert')}<div><p class="err">${esc(msg)}</p><p class="actions">${code >= 500 ? `<a class="btn primary" href="">${tx('retry')}</a>` : ''}<a class="btn" href="/">${tx('home2')}</a></p></div></div>`), 'text/html; charset=utf-8', code >= 500 ? { 'Cache-Control': 'no-store' } : {});
 const langOf = req => /(?:^|;\s*)lang=(pt|en)\b/.exec(req.headers.cookie || '')?.[1] || 'en';
 
 http.createServer(async (req, res) => {
@@ -314,7 +314,7 @@ http.createServer(async (req, res) => {
     const ff = fontFile(p);
     if (ff && fs.existsSync(ff)) return send(res, 200, fs.readFileSync(ff), 'font/woff2', { 'Cache-Control': 'public, max-age=31536000, immutable' });
     if (p === '/') return send(res, 200, R(() => page('lucille', homeHtml(), { cls: 'is-home' })));
-    if (p === '/data') return send(res, 200, R(() => page(`${tx('tData')} · lucille`, dataHtml())));
+    if (p === '/data') return send(res, 200, R(() => page(`${tx('tData')} · lucille`, dataHtml(), { active: 'data' })));
     if (p === '/api/suggest') {
       const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
       if (q.length < 2) return send(res, 200, '{"artists":[],"songs":[]}', 'application/json');
@@ -328,7 +328,7 @@ http.createServer(async (req, res) => {
       const d = await artist(slg, pg, f);
       return send(res, 200, R(() => page(`${d.name} · lucille`, artistHtml(slg, pg, f, d))));
     }
-    if (p === '/favs') return send(res, 200, R(() => page(`${tx('tFavs')} · lucille`, favsHtml())));
+    if (p === '/favs') return send(res, 200, R(() => page(`${tx('tFavs')} · lucille`, favsHtml(), { active: 'favs' })));
     if (p === '/search') {
       const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
       if (!q) return res.writeHead(302, { Location: '/' }).end();

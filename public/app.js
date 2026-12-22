@@ -26,28 +26,56 @@
     else if (e.key === '?' && !typing()) { e.preventDefault(); $('#kb').togglePopover(); }
   });
 
+  /* ---------- navigation progress bar ---------- */
+  const startNav = () => document.body.classList.add('nav-loading');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="/"]');
+    if (a && !a.hasAttribute('download') && !a.target && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) startNav();
+  });
+  document.addEventListener('submit', e => { if (e.target.matches('form[role=search]')) startNav(); });
+  addEventListener('pageshow', () => document.body.classList.remove('nav-loading'));
+
   /* ---------- instant search ---------- */
   (() => {
-    const q = $('#q'), box = $('#sg');
+    const q = $('#q'), box = $('#sg'), field = q.closest('.field');
     let timer, ctl, items = [], sel = -1;
-    const hide = () => { box.hidden = true; items = []; sel = -1; };
-    const paint = () => [...box.children].forEach((el, i) => el.classList.toggle('sel', i === sel));
+    const hide = () => {
+      box.hidden = true; items = []; sel = -1;
+      q.setAttribute('aria-expanded', 'false');
+      q.removeAttribute('aria-activedescendant');
+      field?.classList.remove('loading');
+    };
+    const paint = () => {
+      [...box.children].forEach((el, i) => {
+        const on = i === sel;
+        el.classList.toggle('sel', on);
+        if (el.getAttribute('role') === 'option') el.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      if (sel >= 0 && box.children[sel]?.id) q.setAttribute('aria-activedescendant', box.children[sel].id);
+      else q.removeAttribute('aria-activedescendant');
+    };
     const render = d => {
       items = [
         ...d.artists.map(a => ({ href: `/a/${a.au}`, html: `<span class="t">${esc(a.a)}</span><span class="a">${T.artist}</span>` })),
         ...d.songs.map(s => ({ href: `/search?q=${encodeURIComponent(s.s + ' ' + s.a)}`, html: `<span class="t">${esc(s.s)}</span><span class="a">${esc(s.a)}</span>` })),
       ];
       sel = -1;
-      box.innerHTML = items.map(i => `<a href="${esc(i.href)}">${i.html}</a>`).join('');
-      box.hidden = !items.length;
+      box.innerHTML = items.length
+        ? items.map((item, i) => `<a id="sg-opt-${i}" role="option" aria-selected="false" href="${esc(item.href)}">${item.html}</a>`).join('')
+        : `<div class="sg-empty">${esc(T.noSuggest)}</div>`;
+      box.hidden = false;
+      q.setAttribute('aria-expanded', 'true');
+      q.removeAttribute('aria-activedescendant');
     };
     q.addEventListener('input', () => {
       clearTimeout(timer); ctl?.abort();
       const v = q.value.trim();
       if (v.length < 2) return hide();
+      field?.classList.add('loading');
       timer = setTimeout(async () => {
         ctl = new AbortController();
         try { render(await (await fetch('/api/suggest?q=' + encodeURIComponent(v), { signal: ctl.signal })).json()); } catch {}
+        finally { field?.classList.remove('loading'); }
       }, 180);
     });
     q.addEventListener('keydown', e => {
@@ -57,7 +85,7 @@
         const n = items.length + 1; // extra slot = back to the typed query
         sel = (sel + 1 + (e.key === 'ArrowDown' ? 1 : -1) + n) % n - 1;
         paint();
-      } else if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); location.href = items[sel].href; }
+      } else if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); startNav(); location.href = items[sel].href; }
       else if (e.key === 'Escape') hide();
     });
     document.addEventListener('click', e => { if (!e.target.closest('form[role=search]')) hide(); });
@@ -69,7 +97,15 @@
   const tryList = ['Wonderwall', 'Hotel California', "Knockin' on Heaven's Door"]
     .map(q => `<a href="/search?q=${encodeURIComponent(q)}">${esc(q)}</a>`).join(', ');
   if ($('#recent')) fill('#recent', ls.get('recent', []).slice(0, 5), `${T.noRecent} ${tryList}.`);
-  if ($('#favs')) fill('#favs', ls.get('favs', []), T.noFavs);
+  const favList = ls.get('favs', []);
+  if ($('#favs')) {
+    fill('#favs', favList, T.noFavs);
+    if (favList.length) {
+      const metaEl = $('#favs-meta'), offBtn = $('#favs-off');
+      if (metaEl) { metaEl.textContent = `${favList.length} ${T.savedW}`; metaEl.hidden = false; }
+      if (offBtn) offBtn.hidden = false;
+    }
+  }
 
   // fetching through the service worker stores the page for offline use
   const warm = async ids => {
@@ -78,9 +114,30 @@
     return ok;
   };
 
+  const setNotice = (el, text, kind = 'ok') => {
+    if (!el) return;
+    el.textContent = text;
+    el.className = `notice ${kind}`;
+    el.hidden = false;
+  };
+
+  const runOfflineSave = async (btn, msgEl) => {
+    const favs = ls.get('favs', []);
+    btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+    setNotice(msgEl, `${T.saving} ${favs.length} ${T.favsW}…`, 'ok');
+    try {
+      const ok = await warm(favs.map(f => f.id));
+      setNotice(msgEl, `${ok}/${favs.length} ${T.offline}`, ok === favs.length ? 'ok' : 'err');
+    } finally {
+      btn.disabled = false; btn.removeAttribute('aria-busy');
+    }
+  };
+
+  if ($('#favs-off')) $('#favs-off').onclick = () => runOfflineSave($('#favs-off'), $('#favs-msg'));
+
   /* ---------- data page ---------- */
   if ($('#exp')) {
-    const msg = t => { $('#msg').textContent = t; };
+    const msg = (t, kind = 'ok') => setNotice($('#msg'), t, kind);
     $('#exp').onclick = () => {
       const data = {};
       for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('riff:')) data[k] = JSON.parse(localStorage.getItem(k)); }
@@ -89,7 +146,7 @@
         download: `riff-${new Date().toISOString().slice(0, 10)}.json`,
       });
       a.click(); URL.revokeObjectURL(a.href);
-      msg(`${Object.keys(data).length} ${T.exported}`);
+      msg(`${Object.keys(data).length} ${T.exported}`, 'ok');
     };
     $('#imp').onchange = async e => {
       try {
@@ -105,15 +162,11 @@
           } else ls.set(key, v);
           n++;
         }
-        msg(`${n} ${T.imported}`);
-      } catch { msg(T.invalid); }
+        msg(`${n} ${T.imported}`, 'ok');
+      } catch { msg(T.invalid, 'err'); }
       e.target.value = '';
     };
-    $('#off').onclick = async () => {
-      const favs = ls.get('favs', []);
-      msg(`${T.saving} ${favs.length} ${T.favsW}…`);
-      msg(`${await warm(favs.map(f => f.id))}/${favs.length} ${T.offline}`);
-    };
+    $('#off').onclick = () => runOfflineSave($('#off'), $('#msg'));
   }
 
   /* ---------- tab page ---------- */
@@ -177,7 +230,9 @@
         c.next.data = rest;
       }
     }
-    $('#tv').textContent = (tr > 0 ? '+' : '') + tr;
+    const tv = $('#tv');
+    tv.textContent = (tr > 0 ? '+' : '') + tr;
+    tv.classList.toggle('changed', tr !== 0);
     tr ? ls.set(trKey, tr) : ls.del(trKey);
     if (isFav()) saveFav(true);
     drawStrip(); tip.hidden = true;
@@ -328,13 +383,19 @@
   }
 
   // stage mode: shrink the sheet just enough that the widest line fits the screen, never below 12px
+  const checkScroll = () => {
+    const wrap = tabEl.closest('.tab-wrap');
+    if (wrap) wrap.classList.toggle('has-scroll', tabEl.scrollWidth > tabEl.clientWidth + 2);
+  };
   function fitStage() {
     root.style.removeProperty('--sfs');
-    if (!stageOn() || tabEl.classList.contains('gfx')) return;
+    if (!stageOn() || tabEl.classList.contains('gfx')) return checkScroll();
     const base = Math.max(parseFloat(getComputedStyle(tabEl).fontSize), 12);
     if (tabEl.scrollWidth > tabEl.clientWidth) root.style.setProperty('--sfs', Math.max(12, Math.floor(base * tabEl.clientWidth / tabEl.scrollWidth * 10) / 10) + 'px');
+    checkScroll();
   }
   addEventListener('resize', fitStage);
+  setTimeout(checkScroll, 0);
   function setStage(on) {
     document.body.classList.toggle('stage', on);
     $('#st').classList.toggle('on', on);
