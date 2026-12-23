@@ -186,28 +186,30 @@ const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden=
 </defs></svg>`;
 
 const searchForm = (q = '', ph = tx('phField')) =>
-  `<form action="/search" role="search" class="field">${ico('search')}<input id="q" name="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q)}" aria-label="${tx('search')}"><span class="spin" aria-hidden="true"></span><kbd>/</kbd><div id="sg" role="listbox" hidden></div></form>`;
+  `<form action="search" role="search" class="field">${ico('search')}<input id="q" name="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(q)}" aria-label="${tx('search')}"><span class="spin" aria-hidden="true"></span><kbd>/</kbd><div id="sg" role="listbox" hidden></div></form>`;
 
+let B = '';
 const page = (title, body, { q = '', cls = '', active = '' } = {}) => `<!doctype html>
 <html lang="${L}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="dark"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="lucille"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="theme-color" content="#0d0d0f">
+<base href="${B}/">
+<meta name="color-scheme" content="dark"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="lucille"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#0d0d0f">
 <title>${esc(title)}</title>
-<link rel="icon" href="/favicon.png" type="image/png">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/s.css"></head>
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="s.css"></head>
 <body class="${cls}">${SPRITE}<div id="nav-prog" aria-hidden="true"></div>
-<header><a class="logo" href="/" aria-label="${tx('home')}"><i class="mark"></i>lucille<i>.</i></a>${cls === 'is-home' ? '' : searchForm(q, tx('phHead'))}
-<nav class="hnav"><button class="nav help" popovertarget="kb" title="${tx('helpT')}" aria-label="${tx('helpT')}">?</button><a class="nav" href="/favs"${active === 'favs' ? ' aria-current="page"' : ''} title="${tx('favs')}" aria-label="${tx('favs')}">${ico('star')}</a><a class="nav" href="/data"${active === 'data' ? ' aria-current="page"' : ''} title="${tx('data')}" aria-label="${tx('data')}">${ico('swap')}</a><a class="nav lang" href="/lang/${tx('code').toLowerCase()}" title="${tx('switch')}" aria-label="${tx('switch')}">${tx('code')}</a></nav></header>
+<header><a class="logo" href="./" aria-label="${tx('home')}"><i class="mark"></i>lucille<i>.</i></a>${cls === 'is-home' ? '' : searchForm(q, tx('phHead'))}
+<nav class="hnav"><button class="nav help" popovertarget="kb" title="${tx('helpT')}" aria-label="${tx('helpT')}">?</button><a class="nav" href="favs"${active === 'favs' ? ' aria-current="page"' : ''} title="${tx('favs')}" aria-label="${tx('favs')}">${ico('star')}</a><a class="nav" href="data"${active === 'data' ? ' aria-current="page"' : ''} title="${tx('data')}" aria-label="${tx('data')}">${ico('swap')}</a><a class="nav lang" href="lang/${tx('code').toLowerCase()}" title="${tx('switch')}" aria-label="${tx('switch')}">${tx('code')}</a></nav></header>
 <main>${body}</main>
 <div id="kb" popover><h2>${tx('helpH')}</h2><dl>${[['/', 'kSearch'], ['← →', 'kKey'], ['− +', 'kSize'], ['space', 'kScroll'], ['d', 'kDg'], ['t', 'kTb'], ['s', 'kStage'], ['f', 'kFav'], ['?', 'kHelp']].map(([k, l]) => `<div><dt><kbd>${k}</kbd></dt><dd>${tx(l)}</dd></div>`).join('')}</dl></div>
 <script>window.T=${JSON.stringify(CLIENT[L])}</script>
-<script src="/chords.js"></script><script src="/staff.js"></script><script src="/app.js"></script></body></html>`;
+<script src="chords.js"></script><script src="staff.js"></script><script src="app.js"></script></body></html>`;
 
 const fmt = n => n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace('.0', '') + 'k' : String(n);
 const meta = r => `<span class="m">${r.rating ? `<b>${ico('star', 'f')}${r.rating.toFixed(1)}</b>` : ''}<span>${fmt(r.votes)}</span></span>`;
-const row = (r, title, sub, { href = '/t/' + r.url, top = false } = {}) => `<li><a href="${esc(href)}"><span class="t">${esc(title)}${r.v > 1 ? `<i>v${r.v}</i>` : ''}${top ? `<em class="top">${tx('best')}</em>` : ''}</span><span class="a">${esc(sub)}</span>${meta(r)}</a></li>`;
+const row = (r, title, sub, { href = 't/' + r.url, top = false } = {}) => `<li><a href="${esc(href)}"><span class="t">${esc(title)}${r.v > 1 ? `<i>v${r.v}</i>` : ''}${top ? `<em class="top">${tx('best')}</em>` : ''}</span><span class="a">${esc(sub)}</span>${meta(r)}</a></li>`;
 
 const homeHtml = () => `<section class="home"><h1><i class="mark"></i>lucille<i>.</i></h1><p class="lead">${tx('tagline')}</p>${searchForm('', tx('phHome'))}
 <section><h2>${tx('recent')}</h2><ul id="recent" class="list"></ul></section></section>`;
@@ -222,15 +224,15 @@ function searchHtml(q, p, data) {
   let h = `<h1>${esc(q)}</h1><p class="lead">${rows.length ? tx('results')(rows.length) : tx('none')}</p>`;
   for (const t of typeOrder) h += `<h2 class="sep">${esc(t)}</h2><ul class="list">${(g => g.map((r, i) => row(r, r.song, r.artist, { top: i === 0 && g.length > 1 && r.votes > 0 })).join(''))(groups[t].sort((a, b) => b.votes - a.votes))}</ul>`;
   if (data.pages > 1) {
-    const u = n => `/search?q=${encodeURIComponent(q)}&page=${n}`;
+    const u = n => `search?q=${encodeURIComponent(q)}&page=${n}`;
     h += `<nav class="pager">${p > 1 ? `<a href="${u(p - 1)}">${tx('prev')}</a>` : '<span></span>'}<span class="mut">${p} / ${data.pages}</span>${p < data.pages ? `<a href="${u(p + 1)}">${tx('next')}</a>` : '<span></span>'}</nav>`;
   }
   return h;
 }
 
 function artistHtml(slg, pg, f, d) {
-  const li = s => row({ ...s.best, v: 0 }, s.song, s.n > 1 ? tx('versions')(s.n) : s.best.type, s.n > 1 ? { href: '/search?q=' + encodeURIComponent(`${s.song} ${d.name}`) } : undefined);
-  const u = (n, ff = f) => `/a/${esc(slg)}?f=${ff}${n > 1 ? `&page=${n}` : ''}`;
+  const li = s => row({ ...s.best, v: 0 }, s.song, s.n > 1 ? tx('versions')(s.n) : s.best.type, s.n > 1 ? { href: 'search?q=' + encodeURIComponent(`${s.song} ${d.name}`) } : undefined);
+  const u = (n, ff = f) => `a/${esc(slg)}?f=${ff}${n > 1 ? `&page=${n}` : ''}`;
   const tabs = Object.keys(FILTERS).map(k => `<a href="${u(1, k)}" class="${k === f ? 'on' : ''}"${k === f ? ' aria-current="page"' : ''}>${tx(k)}</a>`).join('');
   return `<h1>${esc(d.name)}</h1><nav class="tabs">${tabs}</nav><ul class="list">${d.songs.map(li).join('') || `<li class="empty">${tx('nothing')}</li>`}</ul>` +
     (d.pages > 1 ? `<nav class="pager">${pg > 1 ? `<a href="${u(pg - 1)}">${tx('prev')}</a>` : '<span></span>'}<span class="mut">${pg} / ${d.pages}</span>${pg < d.pages ? `<a href="${u(pg + 1)}">${tx('next')}</a>` : '<span></span>'}</nav>` : '');
@@ -265,7 +267,7 @@ function tabHtml(id, t) {
   const others = t.versions.filter(v => v.url !== id).sort((a, b) => b.votes - a.votes).slice(0, 12);
   const btn = (a, label, icon, extra = '') => `<button data-a="${a}" aria-label="${label}" title="${label}"${extra}>${icon}</button>`;
   return `<article>
-<div class="head"><div><h1>${esc(t.song)}</h1><div class="sub"><a class="artist" href="${t.au ? `/a/${esc(t.au)}` : `/search?q=${encodeURIComponent(t.artist)}`}">${esc(t.artist)}</a>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div></div>
+<div class="head"><div><h1>${esc(t.song)}</h1><div class="sub"><a class="artist" href="${t.au ? `a/${esc(t.au)}` : `search?q=${encodeURIComponent(t.artist)}`}">${esc(t.artist)}</a>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div></div>
 <button id="fav" title="${tx('favTitle')}" aria-label="${tx('fav')}">${ico('star')}</button></div>
 <p class="hint" id="hint" hidden><span>${tx('hint')}</span><button data-a="hx" aria-label="${tx('close')}">${ico('close')}</button></p>
 <div class="folds"><details class="fold" id="dgw"><summary>${tx('chordsFold')} <b id="dgc"></b></summary><div id="dgs"></div></details>${strumHtml(t.strum || [])}</div>
@@ -295,20 +297,21 @@ const send = (res, code, body, type = 'text/html; charset=utf-8', extra = {}) =>
   res.writeHead(code, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...extra });
   res.end(body);
 };
-const errPage = (res, code, msg) => send(res, code, page(tx('err'), `<div class="errbox">${ico('alert')}<div><p class="err">${esc(msg)}</p><p class="actions">${code >= 500 ? `<a class="btn primary" href="">${tx('retry')}</a>` : ''}<a class="btn" href="/">${tx('home2')}</a></p></div></div>`), 'text/html; charset=utf-8', code >= 500 ? { 'Cache-Control': 'no-store' } : {});
+const errPage = (res, code, msg) => send(res, code, page(tx('err'), `<div class="errbox">${ico('alert')}<div><p class="err">${esc(msg)}</p><p class="actions">${code >= 500 ? `<a class="btn primary" href="">${tx('retry')}</a>` : ''}<a class="btn" href="./">${tx('home2')}</a></p></div></div>`), 'text/html; charset=utf-8', code >= 500 ? { 'Cache-Control': 'no-store' } : {});
 const langOf = req => /(?:^|;\s*)lang=(pt|en)\b/.exec(req.headers.cookie || '')?.[1] || 'en';
 
 http.createServer(async (req, res) => {
+  const prefix = (req.headers['x-forwarded-prefix'] || '').replace(/\/+$/, '');
   try {
     const u = new URL(req.url, 'http://x');
     const p = u.pathname;
     const lang = langOf(req);
-    const R = f => (L = lang, f());
+    const R = f => (L = lang, B = prefix, f());
     const E = (code, k, ...a) => R(() => { const m = tx(k); return errPage(res, code, typeof m === 'function' ? m(...a) : m); });
     if (p.startsWith('/lang/')) {
       const v = p.slice(6) === 'pt' ? 'pt' : 'en';
-      const back = /^https?:\/\/[^/]+(\/[^?#]*(?:\?[^#]*)?)/.exec(req.headers.referer || '')?.[1] || '/';
-      return res.writeHead(302, { 'Set-Cookie': `lang=${v}; Path=/; Max-Age=31536000; SameSite=Lax`, Location: back }).end();
+      const back = /^https?:\/\/[^/]+(\/[^?#]*(?:\?[^#]*)?)/.exec(req.headers.referer || '')?.[1] || `${prefix}/`;
+      return res.writeHead(302, { 'Set-Cookie': `lang=${v}; Path=${prefix || '/'}; Max-Age=31536000; SameSite=Lax`, Location: back }).end();
     }
     if (STATIC[p]) return send(res, 200, fs.readFileSync(path.join(ROOT, 'public', p)), STATIC[p] + '; charset=utf-8', { 'Cache-Control': 'no-cache' });
     const ff = fontFile(p);
@@ -331,7 +334,7 @@ http.createServer(async (req, res) => {
     if (p === '/favs') return send(res, 200, R(() => page(`${tx('tFavs')} · lucille`, favsHtml(), { active: 'favs' })));
     if (p === '/search') {
       const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
-      if (!q) return res.writeHead(302, { Location: '/' }).end();
+      if (!q) return res.writeHead(302, { Location: `${prefix}/` }).end();
       const pg = Math.max(1, Math.min(50, +u.searchParams.get('page') || 1));
       const data = await search(q, pg);
       return send(res, 200, R(() => page(`${q} · lucille`, searchHtml(q, pg, data), { q })));
@@ -345,7 +348,7 @@ http.createServer(async (req, res) => {
     E(404, 'notFound');
   } catch (e) {
     console.error(req.url, e.message);
-    (L = langOf(req), e.status === 404 ? errPage(res, 404, tx('tabNotFound')) : errPage(res, e.status || 502, tx('upstream')(e.message)));
+    (L = langOf(req), B = prefix, e.status === 404 ? errPage(res, 404, tx('tabNotFound')) : errPage(res, e.status || 502, tx('upstream')(e.message)));
   }
 }).listen(PORT, HOST, () => {
   console.log(`lucille → http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);

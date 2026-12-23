@@ -12,7 +12,7 @@
   const ic = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const RC = window.Chords, T = window.T || {};
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   const setFs = n => {
     n = Math.max(10, Math.min(30, n)); root.style.setProperty('--fs', n + 'px'); ls.set('fs', n);
@@ -74,7 +74,7 @@
       field?.classList.add('loading');
       timer = setTimeout(async () => {
         ctl = new AbortController();
-        try { render(await (await fetch('/api/suggest?q=' + encodeURIComponent(v), { signal: ctl.signal })).json()); } catch {}
+        try { render(await (await fetch('api/suggest?q=' + encodeURIComponent(v), { signal: ctl.signal })).json()); } catch {}
         finally { field?.classList.remove('loading'); }
       }, 180);
     });
@@ -92,10 +92,10 @@
   })();
 
   /* ---------- lists (home / favs) ---------- */
-  const itemHtml = i => `<li><a href="/t/${esc(i.id)}"><span class="t">${esc(i.title)}</span><span class="a">${esc(i.artist)}</span><span class="m">${i.tr ? `${T.key} ${i.tr > 0 ? '+' : ''}${i.tr}` : ''}</span></a></li>`;
+  const itemHtml = i => `<li><a href="t/${esc(i.id)}"><span class="t">${esc(i.title)}</span><span class="a">${esc(i.artist)}</span><span class="m">${i.tr ? `${T.key} ${i.tr > 0 ? '+' : ''}${i.tr}` : ''}</span></a></li>`;
   const fill = (sel, items, empty) => { const el = $(sel); if (el) el.innerHTML = items.length ? items.map(itemHtml).join('') : `<li class="empty">${empty}</li>`; };
   const tryList = ['Wonderwall', 'Hotel California', "Knockin' on Heaven's Door"]
-    .map(q => `<a href="/search?q=${encodeURIComponent(q)}">${esc(q)}</a>`).join(', ');
+    .map(q => `<a href="search?q=${encodeURIComponent(q)}">${esc(q)}</a>`).join(', ');
   if ($('#recent')) fill('#recent', ls.get('recent', []).slice(0, 5), `${T.noRecent} ${tryList}.`);
   const favList = ls.get('favs', []);
   if ($('#favs')) {
